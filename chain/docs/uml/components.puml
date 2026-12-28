@@ -1,0 +1,60 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+top to bottom direction
+skinparam componentStyle rectangle
+actor "Користувач" as U
+node "Браузер" {
+[Вебінтерфейс\n(HTML, JS, ethers)] as W
+[Гаманець\nMetaMask] as M
+}
+node "Сервер (docker compose)" {
+[API та статика\n(FastAPI)] as API
+[Індексатор подій\n(потік API)] as IX
+[Сервіс-оракул\n(web3.py)] as OR
+[Forecaster:\nознаки, LightGBM, TreeSHAP] as ML
+database "SQLite: звіти, завдання,\nжурнал, події" as DB
+folder "ml/models/<версія>:\nфайл, межі, картка" as MF
+}
+node "Ethereum (Sepolia або Hardhat)" {
+[LiquidityPool] as LP
+[FeeController] as FC
+[MarketToken ×2] as TK
+}
+cloud "Binance API\nабо збережена історія" as B
+U --> W
+W --> M
+M --> LP : swap,\nліквідність
+M --> FC : rejectForecast,\nregisterModel
+W --> API : звіти, журнал,\nподії, картка
+W ..> FC : читання стану,\nбез API
+OR --> B : хвилинні свічки
+OR --> ML : година прогнозу
+ML --> MF
+OR --> DB : звіт, завдання
+OR ---> FC : submitForecast,\napplyForecast
+IX --> LP : події
+IX --> FC
+IX --> DB
+API --> DB
+LP --> FC : currentFee
+LP --> TK : переказ
+@enduml

@@ -1,0 +1,12 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+.env
+.git
+data
+docs
+ml/data
+chain/artifacts
+chain/cache
+chain/coverage
+chain/deployments

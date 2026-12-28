@@ -1,0 +1,52 @@
+# Уся система в локальній мережі: docker compose up --build, потім http://localhost:8000
+# Зі збереженою історією замість живих даних: SOURCE=replay docker compose up --build
+services:
+  chain:
+    build: { context: ., dockerfile: chain/Dockerfile }
+    ports: ["127.0.0.1:8545:8545"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8545',{method:'POST',headers:{'content-type':'application/json'},body:'{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_chainId\"}'}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      retries: 20
+
+  # Одноразово розгортає контракти, видає тестові токени й реєструє модель.
+  setup:
+    build: { context: ., dockerfile: chain/Dockerfile }
+    command: sh -c "npm run -s deploy:local && npm run -s seed -- --basic && npm run -s model:register"
+    environment: { LOCALHOST_RPC_URL: "http://chain:8545" }
+    volumes: ["deployments:/app/chain/deployments"]
+    depends_on: { chain: { condition: service_healthy } }
+
+  # Для режиму відтворення завантажує лише потрібні місяці, для живих даних нічого не робить.
+  history:
+    build: { context: ., dockerfile: server/Dockerfile }
+    command: sh -c 'if [ "$$SOURCE" = replay ] && [ ! -f /app/ml/data/ETHUSDT_1h.parquet ]; then python -m dexfee.download --first 2026-10 --last 2026-11; fi'
+    environment: { SOURCE: "${SOURCE:-binance}" }
+    volumes: ["history:/app/ml/data"]
+
+  oracle:
+    build: { context: ., dockerfile: server/Dockerfile }
+    command: python -m volaswap.oracle
+    environment:
+      RPC_URL: http://chain:8545
+      DATABASE: /data/volaswap.db
+      SOURCE: "${SOURCE:-binance}"
+      REPLAY_FROM: "${REPLAY_FROM:-2026-11-08T17:00}"
+      # Загальновідомий ключ другого тестового акаунта Hardhat. У справжніх мережах задайте власний.
+      ORACLE_PRIVATE_KEY: "${ORACLE_PRIVATE_KEY:-0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d}"
+    volumes: &volumes ["deployments:/app/chain/deployments:ro", "data:/data", "history:/app/ml/data:ro"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      history: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: server/Dockerfile }
+    command: uvicorn volaswap.api:app --host 0.0.0.0 --port 8000
+    environment: { RPC_URL: "http://chain:8545", DATABASE: /data/volaswap.db }
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: *volumes
+    depends_on: { setup: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+volumes: { deployments: {}, data: {}, history: {} }

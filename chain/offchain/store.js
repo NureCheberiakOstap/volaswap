@@ -8,7 +8,7 @@ import { keccak256, toUtf8Bytes } from "ethers";
 export const hashOf = (text) => keccak256(toUtf8Bytes(text));
 
 export class ReportStore {
-  constructor(path = process.env.REPORTS_DB ?? "../data/reports.db") {
+  constructor(path = process.env.DATABASE ?? "../data/volaswap.db") {
     if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
     this.db = new DatabaseSync(path);
     this.db.exec("CREATE TABLE IF NOT EXISTS reports (hash TEXT PRIMARY KEY, body TEXT NOT NULL) STRICT");

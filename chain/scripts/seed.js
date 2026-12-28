@@ -1,5 +1,6 @@
 // Демонстраційні дані: токени, початкова ліквідність, версія моделі та кілька прогнозів.
-// node scripts/seed.js --network localhost|sepolia
+// node scripts/seed.js --network localhost|sepolia [--basic]
+// --basic готує лише токени й ліквідність: модель і прогнози додасть справжній оракул.
 import { MaxUint256, id, parseEther } from "ethers";
 import { ReportStore } from "../offchain/store.js";
 import { connect, HOUR, readArgs } from "./context.js";
@@ -9,7 +10,8 @@ import { FAR } from "./setup.js";
 
 const HISTORY = [5200, 6100, 9800, 14500, 11200, 7400]; // волатильність за годину, мільйонні частки
 
-const context = await connect(readArgs().network);
+const args = readArgs({ basic: { type: "boolean" } });
+const context = await connect(args.network);
 const { token0, token1, controller, pool, admin, guardian, provider, trader, clock } = context;
 const send = async (transaction) => (await transaction).wait();
 const store = new ReportStore();
@@ -22,11 +24,13 @@ for (const user of new Set([provider, trader])) {
 if ((await pool.totalSupply()) === 0n) {
   await send(pool.connect(provider).addLiquidity(parseEther("200"), parseEther("333000"), 0, FAR));
 }
+console.log("Токени видано, ліквідність додано");
+if (args.basic) process.exit();
+
 if ((await controller.activeModel()) === 0n) {
   // Справжній файл моделі з'явиться в ЛР 3, заглушка реєструється під власною назвою.
   await send(controller.connect(admin).registerModel(STUB_MODEL, id("stub model"), id("stub card")));
 }
-console.log("Токени видано, ліквідність додано, модель зареєстровано");
 
 // У справжній мережі час не перемотується, тому там подається лише один прогноз.
 for (const volatility of clock.local ? HISTORY : HISTORY.slice(0, 1)) {

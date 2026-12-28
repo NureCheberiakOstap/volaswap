@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+actor "Трейдер" as T
+participant "Вебінтерфейс" as W
+participant "LiquidityPool" as P
+participant "FeeController" as F
+participant "MarketToken\n(вхідний)" as A
+participant "MarketToken\n(вихідний)" as B
+T -> W : сума обміну
+W -> P : quote(tokenIn, amountIn)
+P -> F : currentFee()
+F --> P : 0,35 %
+P --> W : amountOut, fee
+W --> T : курс, комісія, найгірша ціна
+T -> A : approve(pool, amountIn)
+T -> P : swap(tokenIn, amountIn, minAmountOut, maxFee, deadline)
+activate P
+P -> F : currentFee()
+F --> P : fee
+alt fee > maxFee, amountOut < minAmountOut або час минув
+P --> T : FeeTooHigh / SlippageExceeded / DeadlinePassed
+else умови виконано
+P -> P : оновити запаси
+P -> A : transferFrom(трейдер, пул, amountIn)
+P -> B : transfer(трейдер, amountOut)
+P --> W : подія Swapped
+W --> T : підтверджено, нова ціна
+end
+deactivate P
+@enduml

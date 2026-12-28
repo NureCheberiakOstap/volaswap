@@ -1,0 +1,54 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+participant "Вебінтерфейс" as W
+participant "MetaMask" as M
+participant "Binance API" as B
+participant "Сервіс-оракул" as O
+database "SQLite" as S
+participant "FeeController" as F
+participant "LiquidityPool" as P
+participant "API" as A
+O -> F : новий блок: чи є прогноз на цю годину?
+O -> F : activeModel, getModel
+note right of O : SHA-256 локального файла\nмає збігтися з контрактом
+loop до 5 спроб, паузи 1, 2, 4, 8 с
+O -> B : свічки за 8 діб
+end
+O -> O : ознаки, LightGBM, TreeSHAP
+O -> S : звіт за ключем keccak256,\nзавдання (година – первинний ключ)
+O -> S : хеш транзакції ще до відправлення
+O -> F : submitForecast(period, volatility, modelId, inputHash)
+F --> O : ForecastSubmitted
+... 120 с на відхилення ...
+O -> F : applyForecast(id)
+F --> O : ForecastApplied
+O -> S : журнал, стан завдання «applied»
+A -> F : eth_getLogs, події до бази
+W -> F : getForecasts (напряму з мережі)
+W -> A : GET /api/reports/{inputHash}
+A --> W : звіт байт у байт
+W -> W : keccak256(звіт) = inputHash?
+W -> M : swap(…, minAmountOut, maxFee, deadline)
+M -> P : підписана транзакція
+P -> F : currentFee()
+P --> W : Swapped
+@enduml

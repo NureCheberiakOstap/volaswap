@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>VolaSwap – обмінник із керованою комісією</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>VolaSwap</h1>
+  <nav id="tabs">
+    <button data-tab="swap">Обмін</button>
+    <button data-tab="liquidity">Ліквідність</button>
+    <button data-tab="decision">Рішення моделі</button>
+    <button data-tab="audit">Аудит</button>
+    <button data-tab="monitor">Монітор</button>
+    <button data-tab="manage" hidden>Керування</button>
+  </nav>
+  <div id="account"><button id="connect" class="primary">Під'єднати гаманець</button></div>
+</header>
+<main>
+  <p id="notice" class="notice" role="alert" hidden></p>
+  <dl id="facts" class="facts"></dl>
+  <ul id="transactions" class="transactions" aria-live="polite"></ul>
+
+  <section data-view="swap" class="columns">
+    <form id="swap-form" class="panel">
+      <h2>Обмін</h2>
+      <label>Віддаю
+        <span class="field"><input name="amount" inputmode="decimal" placeholder="0" autocomplete="off">
+          <select name="token" aria-label="Токен"><option value="token0">tETH</option><option value="token1">tUSD</option></select></span></label>
+      <p id="swap-balance" class="muted"></p>
+      <dl id="quote" class="rows"></dl>
+      <label>Допуск ціни, % <input name="slippage" inputmode="decimal" value="0.5" size="4"></label>
+      <button id="swap-button" class="primary">Обміняти</button>
+    </form>
+    <div class="panel">
+      <h2>Комісія пулу</h2>
+      <figure id="fee-chart" class="chart"></figure>
+      <h2>Прогноз волатильності на годину</h2>
+      <figure id="volatility-chart" class="chart"></figure>
+    </div>
+  </section>
+
+  <section data-view="liquidity" class="columns" hidden>
+    <form id="add-form" class="panel">
+      <h2>Додати ліквідність</h2>
+      <label>tETH <input name="amount0" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+      <label>tUSD, за поточною ціною <input name="amount1" readonly placeholder="0"></label>
+      <button class="primary">Додати</button>
+    </form>
+    <form id="remove-form" class="panel">
+      <h2>Моя частка</h2>
+      <dl id="position" class="rows"></dl>
+      <label>Вивести, % <input name="part" type="number" min="1" max="100" value="100"></label>
+      <button class="primary">Вивести</button>
+    </form>
+  </section>
+
+  <section data-view="decision" hidden>
+    <div class="columns wide-right">
+      <div class="panel"><h2>Прогнози</h2><div id="decision-list" class="list"></div></div>
+      <article id="decision" class="panel"></article>
+    </div>
+  </section>
+
+  <section data-view="audit" hidden>
+    <div class="panel">
+      <div class="bar"><h2>Історія рішень</h2><button id="verify-all">Перевірити звіти на сторінці</button></div>
+      <p class="muted">Таблицю прочитано безпосередньо з контракту, без участі сервера.</p>
+      <div class="scroll"><table id="audit"></table></div>
+      <div class="bar"><button id="newer">Новіші</button><span id="page"></span><button id="older">Старіші</button></div>
+    </div>
+    <div class="panel"><h2>Версії моделі</h2><div class="scroll"><table id="models"></table></div><pre id="card" hidden></pre></div>
+  </section>
+
+  <section data-view="monitor" class="columns" hidden>
+    <div class="panel"><h2>Події контрактів</h2><div class="scroll"><table id="events"></table></div></div>
+    <div class="panel"><h2>Журнал оракула</h2><div id="journal" class="journal"></div></div>
+  </section>
+
+  <section data-view="manage" class="columns" hidden>
+    <div id="clock" class="panel" hidden><h2>Локальна мережа</h2><p class="muted">Перемотує час вузла, щоб не чекати наступної години. У справжніх мережах цієї панелі немає.</p><div class="bar"></div></div>
+    <div id="guardian" class="panel" hidden><h2>Охоронець</h2><div id="veto"></div><div id="pause" class="bar"></div></div>
+    <div id="admin" class="panel" hidden>
+      <h2>Адміністратор</h2>
+      <form id="config-form">
+        <div class="grid">
+          <label>Найменша, % <input name="minFee"></label><label>Базова, % <input name="baseFee"></label>
+          <label>Найбільша, % <input name="maxFee"></label><label>Крок за раз, % <input name="maxStep"></label>
+          <label>Чутливість <input name="sensitivity"></label>
+        </div>
+        <button>Змінити параметри</button>
+      </form>
+      <form id="oracle-form">
+        <label>Поточна адреса оракула <input name="previous" size="44"></label>
+        <label>Нова адреса оракула <input name="current" size="44"></label>
+        <button>Замінити оракула</button>
+      </form>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

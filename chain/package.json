@@ -13,11 +13,13 @@
     "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
     "verify:sepolia": "hardhat run scripts/verify.js --network sepolia",
     "seed": "node scripts/seed.js",
+    "model:register": "node scripts/register-model.js",
     "scenario": "node scripts/scenario.js",
     "oracle:stub": "node scripts/oracle-stub.js",
     "check": "node scripts/check-report.js",
     "tamper": "node offchain/tamper.js",
     "gas": "hardhat run scripts/gas.js",
+    "attacks": "hardhat test test/Attacks.t.sol -vv",
     "slither": "bash scripts/slither.sh"
   },
   "devDependencies": {

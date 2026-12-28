@@ -1,0 +1,21 @@
+name: python
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        folder: [ml, server]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: "*/requirements.txt"
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r ml/requirements.txt -r server/requirements.txt
+      # Тести працюють на штучних даних, тому завантажувати історію Binance не потрібно.
+      - run: python -m pytest
+        working-directory: ${{ matrix.folder }}

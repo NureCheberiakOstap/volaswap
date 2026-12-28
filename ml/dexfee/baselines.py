@@ -34,4 +34,18 @@ def garch_calibrated(forecast: pd.Series, train: pd.DataFrame, test: pd.DataFram
 
 
 def har_forecast(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
-    return LinearRegression().fit(train[HAR], train["target"]).predict(test[HAR])
+    line = LinearRegression().fit(train[HAR], train["target"])
+    return line.predict(test[HAR]) + level_shift(train["target"], line.predict(train[HAR]))
+
+
+def last_value(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    return test["vol_1"].to_numpy() + level_shift(train["target"], train["vol_1"])
+
+
+def level_shift(actual, predicted) -> float:
+    """Поправка рівня за навчальними даними.
+
+    Модель логарифма передбачає середній логарифм, а комісії потрібна дисперсія.
+    Після зсуву середня дисперсія прогнозу дорівнює справжній, і це найкращий зсув для QLIKE.
+    """
+    return float(0.5 * np.log(np.mean(np.exp(2 * (np.asarray(actual) - np.asarray(predicted))))))

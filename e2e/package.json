@@ -1,0 +1,7 @@
+{
+  "name": "volaswap-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "cd .. && node e2e/scenario.mjs" },
+  "dependencies": { "playwright": "^1.63.0" }
+}

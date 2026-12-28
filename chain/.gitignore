@@ -1,0 +1,14 @@
+node_modules/
+chain/artifacts/
+chain/cache/
+chain/coverage/
+chain/deployments/localhost.json
+ml/data/
+data/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+
+# ключі
+.env

@@ -4,6 +4,7 @@
 
 Кожен архів звіряється з контрольною сумою SHA-256, яку публікує біржа.
 """
+import argparse
 import hashlib
 import io
 import os
@@ -61,13 +62,15 @@ def to_hours(minutes: pd.DataFrame) -> pd.DataFrame:
         "quote_volume": "sum", "trades": "sum", "taker_quote": "sum"})
     hours["rv"] = (returns**2).resample("1h").sum()
     hours["rv_negative"] = (returns.clip(upper=0) ** 2).resample("1h").sum()
+    late = returns.where(returns.index.minute >= 45)
+    hours["rv_late"] = (late**2).resample("1h").sum()  # остання чверть години
     hours["minutes"] = returns.resample("1h").count()
     return hours
 
 
-def main() -> None:
+def main(first: str = FIRST_MONTH, last: str = LAST_MONTH) -> None:
     (DATA_DIR / "raw").mkdir(parents=True, exist_ok=True)
-    months = pd.period_range(FIRST_MONTH, LAST_MONTH, freq="M").astype(str)
+    months = pd.period_range(first, last, freq="M").astype(str)
     jobs = [(pair, month) for pair in PAIRS for month in months]
     with ThreadPoolExecutor(8) as pool:
         archives = list(pool.map(lambda job: download(*job), jobs))
@@ -82,4 +85,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--first", default=FIRST_MONTH, help="перший місяць, YYYY-MM")
+    parser.add_argument("--last", default=LAST_MONTH, help="останній місяць")
+    options = parser.parse_args()
+    main(options.first, options.last)

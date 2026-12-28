@@ -1,0 +1,57 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+left to right direction
+node "Комп'ютер користувача" {
+node "Браузер" {
+artifact "index.html, app.js" as W
+component "MetaMask" as M
+}
+}
+node "Сервер (Docker Compose)" {
+node "контейнер api\n:8000" {
+artifact "FastAPI + індексатор" as API
+}
+node "контейнер oracle" {
+artifact "сервіс-оракул" as OR
+artifact "model.txt" as MD
+}
+database "том data\nSQLite, звіти" as V
+node "контейнер chain\n:8545 (локально)" {
+artifact "вузол Hardhat" as HH
+}
+}
+cloud "Мережа Sepolia" {
+node "вузол RPC" as RPC
+artifact "FeeController\nLiquidityPool\nMarketToken ×2" as SC
+}
+cloud "api.binance.com" as B
+W --> API : HTTP
+M --> RPC : JSON-RPC
+API --> RPC : читання подій
+OR --> RPC : транзакції
+OR --> B : HTTPS
+API --> V
+OR --> V
+RPC --> SC
+API ..> HH : у режимі розробки
+OR ..> HH : у режимі розробки
+@enduml

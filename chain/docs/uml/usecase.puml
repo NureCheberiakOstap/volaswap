@@ -1,0 +1,57 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+left to right direction
+actor "Трейдер" as T
+actor "Постачальник\nліквідності" as L
+actor "Охоронець" as G
+actor "Адміністратор" as A
+actor "Оракул\n(сервіс)" as O
+actor "Аудитор" as U
+rectangle "VolaSwap" {
+usecase "Переглянути ціну\nй комісію" as V
+usecase "Обміняти токени" as S
+usecase "Додати ліквідність" as AL
+usecase "Вивести ліквідність" as RL
+usecase "Подати прогноз\nволатильності" as SF
+usecase "Застосувати прогноз" as AF
+usecase "Відхилити прогноз" as RF
+usecase "Зупинити /\nвідновити роботу" as P
+usecase "Зареєструвати модель" as RM
+usecase "Змінити параметри\nкомісії" as SC
+usecase "Замінити оракул" as RO
+usecase "Перевірити прогноз\nза хешем" as C
+}
+T --> V
+T --> S
+S ..> V : <<include>>
+L --> AL
+L --> RL
+O --> SF
+O --> AF
+G --> RF
+G --> P
+A --> RM
+A --> SC
+A --> RO
+U --> C
+U --> V
+@enduml

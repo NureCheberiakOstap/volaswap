@@ -1,0 +1,7 @@
+{
+  "version": "lightgbm-1.0.0",
+  "artifactHash": "8574b5f0358a8edf436b69fcd9e65925db0a29368d396e282f8df1a6e9fad5d5",
+  "cardHash": "4dc198e5ca04152a81819cfce356994205587669f0264ecd59038a18f5c87bd9",
+  "coverage": 0.7655526520882043,
+  "test_rows": 21813
+}

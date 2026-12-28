@@ -1,0 +1,8 @@
+{
+  "window": 48,
+  "hidden": 64,
+  "learning_rate": 0.008,
+  "epochs": 6,
+  "batch": 512,
+  "dropout": 0.1
+}
