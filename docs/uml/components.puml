@@ -32,7 +32,7 @@ node "Сервер" {
 [Сервіс-оракул] as OR
 [Модель\n(LightGBM)] as ML
 database "SQLite:\nподії, журнал" as DB
-folder "Звіти прогнозів\nза keccak256" as RP
+database "SQLite: звіти\nза keccak256" as RP
 folder "Модель і картка\nмоделі" as MF
 }
 cloud "Ethereum (Sepolia)" {
@@ -49,7 +49,7 @@ W --> API : прогнози,\nісторія
 OR --> B : хвилинні свічки
 OR --> ML : ознаки
 ML --> MF
-OR --> RP : файл звіту
+OR --> RP : звіт
 OR --> FC : submitForecast,\napplyForecast
 IX --> LP : події
 IX --> FC : події

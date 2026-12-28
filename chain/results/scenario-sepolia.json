@@ -1,0 +1,42 @@
+{
+  "network": "sepolia",
+  "total": 879015,
+  "steps": [
+    {
+      "name": "addLiquidity",
+      "hash": "0xc759958fb9212c0281f38a292a767b8a9c9a8f28384fc30703dbac3ed7e59584",
+      "gas": 128284,
+      "note": "10 tETH і стільки ж за вартістю tUSD"
+    },
+    {
+      "name": "swap",
+      "hash": "0x59a420d50d3202aebde772fa81084db8d6ba979e9ad49830af597c2341526d74",
+      "gas": 105609,
+      "note": "спокійний ринок: 1 tETH = 1652.03 tUSD, комісія 0.31 %"
+    },
+    {
+      "name": "submitForecast",
+      "hash": "0xce796eefdd2e523a747db6eaa2785bb249d788a70135dcd6a8d20c4740bd068f",
+      "gas": 370408,
+      "note": "прогноз 1, волатильність 3.00 %, ціль 1.00 %"
+    },
+    {
+      "name": "applyForecast",
+      "hash": "0xe2ef7d724196c83181a83cd5c29c99ea89c654fd79617438c518ec20861cfb50",
+      "gas": 49334,
+      "note": "комісія 0.31 % -> 0.41 %"
+    },
+    {
+      "name": "swap",
+      "hash": "0x2ae17fb40c1cd542910efe326ef843fc0219d50d47311503d40e565f8fc86d4d",
+      "gas": 105597,
+      "note": "після першого прогнозу: 1 tETH = 1634.83 tUSD, комісія 0.41 %"
+    },
+    {
+      "name": "removeLiquidity",
+      "hash": "0x502d6bb9f154b3689c68bea679fd1eba9e2a959d45999883c7a4342dcecaf3d3",
+      "gas": 119783,
+      "note": "повернуто 10.0952 tETH і 16493.48 tUSD"
+    }
+  ]
+}

@@ -33,7 +33,7 @@ O -> M : predict(ознаки)
 M --> O : волатильність наступної години
 O -> S : JSON: вхідні дані, прогноз, головні ознаки
 S --> O : keccak256(JSON)
-O -> F : submitForecast(periodStart, volatility, inputHash)
+O -> F : submitForecast(periodStart, volatility, modelId, inputHash)
 F --> O : ForecastSubmitted(id), статус Pending
 note over F, G : VETO_DELAY = 2 хв
 alt прогноз підозрілий

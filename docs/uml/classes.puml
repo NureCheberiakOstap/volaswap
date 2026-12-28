@@ -51,9 +51,7 @@ class LiquidityPool {
 whenNotPaused
 }
 class FeeController {
-+config: FeeConfig
--_fee: uint24
--_feeValidUntil: uint64
+-_state: FeeState
 +activeModel: uint16
 -_forecasts: Forecast[]
 -_models: Model[]
@@ -61,21 +59,24 @@ class FeeController {
 +ORACLE_ROLE, GUARDIAN_ROLE: bytes32
 +FEE_CAP, PERIOD, VETO_DELAY, GRACE
 --
-+submitForecast(periodStart, volatility, inputHash) <<onlyRole ORACLE>>
++submitForecast(periodStart, volatility, modelId, inputHash) <<onlyRole ORACLE>>
 +applyForecast(id)
 +rejectForecast(id, reason) <<onlyRole GUARDIAN>>
 +registerModel(version, artifactHash, cardHash) <<onlyRole ADMIN>>
++activateModel(modelId) <<onlyRole ADMIN>>
 +replaceOracle(previous, current) <<onlyRole ADMIN>>
 +setConfig(config) <<onlyRole ADMIN>>
 +pause() / unpause() <<onlyRole GUARDIAN>>
 +currentFee(), targetFee(volatility): uint24
++config(): FeeConfig
++feeValidUntil(): uint64
 +statusOf(id): Status
 +getForecasts(offset, limit): Forecast[]
 +getModel(modelId): Model
 --
 <<event>> ForecastSubmitted, ForecastApplied,
 ForecastRejected, ModelRegistered,
-OracleReplaced, ConfigChanged
+ModelActivated, OracleReplaced, ConfigChanged
 <<modifier>> onlyRole, whenNotPaused
 }
 class Forecast <<struct>> {
@@ -84,16 +85,17 @@ volatility: uint32
 fee: uint24
 modelId: uint16
 status: Status
-oracle: address
 inputHash: bytes32
 }
 class Model <<struct>> {
 version: string
 artifactHash, cardHash: bytes32
 }
-class FeeConfig <<struct>> {
+class FeeState <<struct>> {
 minFee, baseFee, maxFee, maxStep: uint24
 sensitivity: uint32
+fee: uint24
+validUntil: uint64
 }
 enum Status {
 None
@@ -112,6 +114,6 @@ LiquidityPool --> IFeeController : currentFee
 LiquidityPool --> "2" MarketToken
 FeeController *-- "0..*" Forecast
 FeeController *-- "0..*" Model
-FeeController *-- "1" FeeConfig
+FeeController *-- "1" FeeState
 Forecast --> Status
 @enduml
