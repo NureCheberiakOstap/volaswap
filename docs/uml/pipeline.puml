@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+start
+:Архіви Binance:
+хвилинні свічки трьох пар;
+:Перевірка SHA-256,
+єдиний формат часу;
+:Погодинні рядки:
+реалізована волатильність, обсяги, угоди;
+:Очищення: неповні години
+вилучаються з цілей;
+:18 ознак, відомих на кінець години t;
+:Поділ за часом: 5 вікон перевірки,
+тест від 01.02.2026;
+fork
+:GARCH, HAR,
+останнє значення;
+fork again
+:LightGBM;
+fork again
+:GRU;
+end fork
+:Вибір моделі за QLIKE на вікнах перевірки;
+:Одна оцінка на тесті;
+:Файл і картка моделі, SHA-256;
+:registerModel(version, artifactHash, cardHash);
+:Щогодини: прогноз оракула;
+:submitForecast → applyForecast;
+stop
+@enduml

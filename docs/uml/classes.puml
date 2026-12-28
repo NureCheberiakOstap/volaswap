@@ -1,0 +1,117 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+hide circle
+interface IFeeController {
++currentFee(): uint24
+}
+abstract "ERC20\n(OpenZeppelin)" as ERC20
+abstract "AccessControl\n(OpenZeppelin)" as AC
+class MarketToken {
++MINTER_ROLE: bytes32
+--
++mint(to, amount) <<onlyRole MINTER>>
+}
+class LiquidityPool {
++token0, token1: IERC20 {immutable}
++feeController: IFeeController
+-_reserve0, _reserve1: uint112
++GUARDIAN_ROLE: bytes32
++MINIMUM_SHARES = 1000
+--
++addLiquidity(max0, max1, minShares, deadline)
++removeLiquidity(shares, min0, min1, deadline)
++swap(tokenIn, amountIn, minAmountOut, maxFee, deadline)
++setFeeController(controller) <<onlyRole ADMIN>>
++pause() / unpause() <<onlyRole GUARDIAN>>
++quote(tokenIn, amountIn): (amountOut, fee)
++getReserves(): (reserve0, reserve1)
+--
+<<event>> LiquidityAdded, LiquidityRemoved
+<<event>> Swapped, FeeControllerChanged
+<<modifier>> before(deadline), nonReentrant,
+whenNotPaused
+}
+class FeeController {
++config: FeeConfig
+-_fee: uint24
+-_feeValidUntil: uint64
++activeModel: uint16
+-_forecasts: Forecast[]
+-_models: Model[]
++forecastFor: mapping(periodStart => id + 1)
++ORACLE_ROLE, GUARDIAN_ROLE: bytes32
++FEE_CAP, PERIOD, VETO_DELAY, GRACE
+--
++submitForecast(periodStart, volatility, inputHash) <<onlyRole ORACLE>>
++applyForecast(id)
++rejectForecast(id, reason) <<onlyRole GUARDIAN>>
++registerModel(version, artifactHash, cardHash) <<onlyRole ADMIN>>
++replaceOracle(previous, current) <<onlyRole ADMIN>>
++setConfig(config) <<onlyRole ADMIN>>
++pause() / unpause() <<onlyRole GUARDIAN>>
++currentFee(), targetFee(volatility): uint24
++statusOf(id): Status
++getForecasts(offset, limit): Forecast[]
++getModel(modelId): Model
+--
+<<event>> ForecastSubmitted, ForecastApplied,
+ForecastRejected, ModelRegistered,
+OracleReplaced, ConfigChanged
+<<modifier>> onlyRole, whenNotPaused
+}
+class Forecast <<struct>> {
+periodStart, submittedAt: uint64
+volatility: uint32
+fee: uint24
+modelId: uint16
+status: Status
+oracle: address
+inputHash: bytes32
+}
+class Model <<struct>> {
+version: string
+artifactHash, cardHash: bytes32
+}
+class FeeConfig <<struct>> {
+minFee, baseFee, maxFee, maxStep: uint24
+sensitivity: uint32
+}
+enum Status {
+None
+Pending
+Applied
+Rejected
+Expired
+}
+ERC20 <|-- MarketToken
+AC <|-- MarketToken
+ERC20 <|-- LiquidityPool
+AC <|-- LiquidityPool
+AC <|-- FeeController
+IFeeController <|.. FeeController
+LiquidityPool --> IFeeController : currentFee
+LiquidityPool --> "2" MarketToken
+FeeController *-- "0..*" Forecast
+FeeController *-- "0..*" Model
+FeeController *-- "1" FeeConfig
+Forecast --> Status
+@enduml

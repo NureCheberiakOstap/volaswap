@@ -1,0 +1,49 @@
+@startuml
+skinparam defaultFontName DejaVu Sans
+skinparam dpi 160
+skinparam shadowing false
+skinparam BackgroundColor white
+skinparam DefaultFontSize 13
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam ClassBackgroundColor #EEF3FA
+skinparam ClassBorderColor #17324F
+skinparam ComponentBackgroundColor #EEF3FA
+skinparam ComponentBorderColor #17324F
+skinparam NodeBackgroundColor #FFFFFF
+skinparam DatabaseBackgroundColor #FFF8DC
+skinparam StateBackgroundColor #EEF3FA
+skinparam StateBorderColor #17324F
+skinparam UsecaseBackgroundColor #EEF3FA
+skinparam UsecaseBorderColor #17324F
+skinparam ParticipantBackgroundColor #EEF3FA
+skinparam ActivityBackgroundColor #EEF3FA
+skinparam ActivityBorderColor #17324F
+participant "Binance API" as B
+participant "Сервіс-оракул" as O
+participant "Модель" as M
+database "Сховище\nзвітів" as S
+participant "FeeController" as F
+actor "Охоронець" as G
+participant "LiquidityPool" as P
+O -> B : хвилинні свічки за 8 діб
+B --> O : свічки
+O -> O : ознаки, перевірка повноти
+O -> M : predict(ознаки)
+M --> O : волатильність наступної години
+O -> S : JSON: вхідні дані, прогноз, головні ознаки
+S --> O : keccak256(JSON)
+O -> F : submitForecast(periodStart, volatility, inputHash)
+F --> O : ForecastSubmitted(id), статус Pending
+note over F, G : VETO_DELAY = 2 хв
+alt прогноз підозрілий
+G -> F : rejectForecast(id, reason)
+F --> G : ForecastRejected
+else заперечень немає
+O -> F : applyForecast(id)
+F -> F : targetFee(volatility),\nкрок не більше maxStep
+F --> O : ForecastApplied(id, previousFee, newFee)
+P -> F : currentFee() під час swap
+F --> P : нова комісія
+end
+@enduml
